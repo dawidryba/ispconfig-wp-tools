@@ -1,0 +1,11 @@
+<?php
+$wb['list_head_txt'] = 'WordPress-Seiten';
+$wb['list_desc_txt'] = 'Auf Webseiten gefundene WordPress-Installationen, alle 6 Stunden mit WP-CLI auf Aktualisierungen geprüft.';
+$wb['domain_txt'] = 'Seite';
+$wb['server_id_txt'] = 'Server';
+$wb['core_version_txt'] = 'WordPress';
+$wb['core_update_txt'] = 'Neue Version';
+$wb['plugin_updates_txt'] = 'Plugin-Updates';
+$wb['theme_updates_txt'] = 'Theme-Updates';
+$wb['last_check_txt'] = 'Letzte Prüfung';
+$wb['error_short_txt'] = 'Fehler';

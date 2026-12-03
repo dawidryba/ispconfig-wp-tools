@@ -1,0 +1,11 @@
+<?php
+$wb['list_head_txt'] = 'WordPress sites';
+$wb['list_desc_txt'] = 'WordPress installations found on websites, checked for updates every 6 hours with WP-CLI.';
+$wb['domain_txt'] = 'Site';
+$wb['server_id_txt'] = 'Server';
+$wb['core_version_txt'] = 'WordPress';
+$wb['core_update_txt'] = 'New version';
+$wb['plugin_updates_txt'] = 'Plugin updates';
+$wb['theme_updates_txt'] = 'Theme updates';
+$wb['last_check_txt'] = 'Last check';
+$wb['error_short_txt'] = 'error';

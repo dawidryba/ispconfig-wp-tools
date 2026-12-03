@@ -1,0 +1,2 @@
+<?php
+$tables = array();
