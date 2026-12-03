@@ -30,7 +30,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_GET['do'])) {
 	$argument = '';
 	if($action == 'update_plugin' || $action == 'update_theme') {
 		$argument = isset($_GET['slug']) ? (string)$_GET['slug'] : '';
-		if(!preg_match('/^[A-Za-z0-9._-]+$/', $argument)) $app->error($wb['invalid_request_txt']);
+		if(!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*$/', $argument)) $app->error($wb['invalid_request_txt']);
 	} elseif($action == 'command') {
 		if(!$is_admin) $app->error($wb['no_permission_txt']);
 		$argument = isset($_POST['command']) ? trim((string)$_POST['command']) : '';

@@ -6,8 +6,9 @@ Open a site for details.
 ## Site page
 
 - Address, folder, WordPress version and the new version, number of plugin and theme updates, time of the last check.
-- If WordPress failed to load during the check (fatal error in a plugin or theme), the error is shown; the versions were
-  then read with plugins and themes disabled.
+- If WordPress failed to load during the check (fatal error in a plugin or theme, database error), the error is shown.
+  Plugins and themes are then read with plugins and themes disabled; if even that fails, only the WordPress version is
+  known (read from the files) and compared with the latest release.
 - Plugins and themes with status, version and new version. Users who may change the website get an **Update** button
   for each item with an update.
 
@@ -17,7 +18,7 @@ Available to users with update permission on the website (client, reseller, admi
 
 | Action | WP-CLI |
 | --- | --- |
-| Check now | `core version`, `core check-update`, `plugin list`, `theme list` |
+| Check now | `option get siteurl`, `core version`, `core check-update`, `plugin list`, `theme list`; latest release from api.wordpress.org |
 | Update WordPress | `core update`, then `core update-db` |
 | Update all plugins / themes | `plugin update --all` / `theme update --all` |
 | Update plugin / theme | `plugin update <name>` / `theme update <name>` |

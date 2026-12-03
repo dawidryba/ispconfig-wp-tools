@@ -31,6 +31,7 @@ check('predefined action', wptools::commands('update_core', '') === array(array(
 check('check has no commands', wptools::commands('check', '') === array());
 check('plugin update slug', wptools::commands('update_plugin', 'contact-form-7') === array(array('plugin', 'update', 'contact-form-7')));
 check('plugin update bad slug', wptools::commands('update_plugin', '--all --exec=x') === null && wptools::commands('update_theme', '') === null);
+check('slug cannot be an option', wptools::commands('update_plugin', '--all') === null && wptools::commands('update_theme', '-x') === null && wptools::commands('update_plugin', '.hidden') === null);
 check('unknown action', wptools::commands('rm', '') === null);
 check('command action', wptools::commands('command', 'cache flush') === array(array('cache', 'flush')));
 
@@ -43,6 +44,10 @@ check('core up to date', wptools::core_update("Success: WordPress is at the late
 $plugins = wptools::items('[{"name":"akismet","title":"Akismet","status":"active","version":"5.3","update":"available","update_version":"5.4"},{"name":"hello","title":"Hello Dolly","status":"inactive","version":"1.7.2","update":"none","update_version":""},{"name":"object-cache.php","status":"dropin","version":"","update":"none"}]');
 check('items parsed', count($plugins) === 3 && $plugins[0]['update_version'] === '5.4' && $plugins[2]['title'] === 'object-cache.php');
 check('items no update version unless available', wptools::items('[{"name":"x","update":"none","update_version":"9"}]')[0]['update_version'] === '');
+check('latest from offers', wptools::latest_from_offers('{"offers":[{"response":"upgrade","current":"7.1.5"},{"current":"6.9.12"}]}') === '7.1.5');
+check('latest from bad response', wptools::latest_from_offers('<html>') === '' && wptools::latest_from_offers('{"offers":[{"current":"<x>"}]}') === '');
+check('url last line', wptools::url("Deprecated: x\nhttps://example.com/wp\n") === 'https://example.com/wp');
+check('url missing', wptools::url('') === '' && wptools::url('Error: db') === '');
 check('count updates', wptools::count_updates($plugins) === 1);
 
 $signature = wptools::signature('6.9', $plugins, array());

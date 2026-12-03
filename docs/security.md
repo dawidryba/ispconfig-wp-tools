@@ -5,7 +5,7 @@
 - No shell: arguments are split in PHP and passed with `escapeshellarg`; `--path` is set by the extension and cannot be
   overridden.
 - Free commands are for administrators only. Site owners get the fixed actions and updates of named plugins/themes
-  (names are checked against `[A-Za-z0-9._-]`).
+  (names must start with a letter or digit and contain only `A-Za-z0-9._-`, so they cannot be options).
 - Every request needs read permission on the installation and update permission on the website, and a CSRF token.
 - One task per site at a time; each WP-CLI call is killed after 10 minutes.
 - Values from WordPress (names, versions, output) are HTML-escaped in the panel.

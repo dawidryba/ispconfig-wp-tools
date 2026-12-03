@@ -88,7 +88,7 @@ class wptools {
 	public static function commands($action, $argument) {
 		if(isset(self::$actions[$action])) return self::$actions[$action];
 		if($action === 'update_plugin' || $action === 'update_theme') {
-			if(!preg_match('/^[A-Za-z0-9._-]+$/', $argument)) return null;
+			if(!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*$/', $argument)) return null;
 			return array(array($action === 'update_plugin' ? 'plugin' : 'theme', 'update', $argument));
 		}
 		if($action === 'command') {
@@ -144,6 +144,32 @@ class wptools {
 		}
 
 		return $items;
+	}
+
+	/**
+	 * @return string latest WordPress version from the api.wordpress.org version-check response, '' when it cannot be read
+	 */
+	public static function latest_from_offers($json) {
+		$data = json_decode((string)$json, true);
+
+		return isset($data['offers'][0]['current']) && preg_match('/^[0-9][0-9.]*$/', $data['offers'][0]['current']) ? $data['offers'][0]['current'] : '';
+	}
+
+	public static function latest_core() {
+		static $latest = null;
+		if($latest === null) $latest = self::latest_from_offers(shell_exec('curl -fsS --max-time 20 https://api.wordpress.org/core/version-check/1.7/ 2>/dev/null'));
+
+		return $latest;
+	}
+
+	/**
+	 * @return string last line of WP-CLI output when it is an http(s) URL, '' otherwise
+	 */
+	public static function url($output) {
+		$lines = explode("\n", trim($output));
+		$line = trim(end($lines));
+
+		return preg_match('#^https?://\S+$#', $line) ? $line : '';
 	}
 
 	public static function count_updates($items) {
@@ -253,32 +279,41 @@ class wptools {
 		$path = $install['path'];
 		$error = '';
 		$flags = array();
+		list($rc, $output) = self::run($web, $path, array('option', 'get', 'siteurl'));
+		$siteurl = self::url($output);
+		if($rc != 0 || $siteurl === '') {
+			$error = $output === '' ? 'WP-CLI ended without output with plugins and themes loaded.' : $output;
+			$flags = array('--skip-plugins', '--skip-themes');
+			list($rc, $output) = self::run($web, $path, array_merge(array('option', 'get', 'siteurl'), $flags));
+			$siteurl = self::url($output);
+			if($rc != 0) $error = $output;
+		}
+		$loaded = $rc == 0 && $siteurl !== '';
+
 		list($rc, $output) = self::run($web, $path, array('core', 'version'));
 		if($rc != 0) {
-			$error = $output;
-			$flags = array('--skip-plugins', '--skip-themes');
-			list($rc, $output) = self::run($web, $path, array_merge(array('core', 'version'), $flags));
-		}
-		if($rc != 0) {
-			$app->dbmaster->query('UPDATE wptools_install SET error = ?, last_check = UNIX_TIMESTAMP() WHERE install_id = ?', mb_substr($error, -4000), $install['install_id']);
+			$app->dbmaster->query('UPDATE wptools_install SET error = ?, last_check = UNIX_TIMESTAMP() WHERE install_id = ?', mb_substr($error . "\n" . $output, -4000), $install['install_id']);
 			return false;
 		}
 		$lines = explode("\n", trim($output));
 		$core_version = trim(end($lines));
 
-		list(, $siteurl) = self::run($web, $path, array_merge(array('option', 'get', 'siteurl'), $flags));
-		list(, $core) = self::run($web, $path, array_merge(array('core', 'check-update', '--format=json'), $flags));
-		list(, $plugin_list) = self::run($web, $path, array_merge(array('plugin', 'list', '--format=json', '--fields=name,title,status,version,update,update_version'), $flags));
-		list(, $theme_list) = self::run($web, $path, array_merge(array('theme', 'list', '--format=json', '--fields=name,title,status,version,update,update_version'), $flags));
-
-		$core_update = self::core_update($core);
-		$plugins = self::items($plugin_list);
-		$themes = self::items($theme_list);
-		$siteurl_lines = explode("\n", trim($siteurl));
-		$siteurl = trim(end($siteurl_lines));
+		$core_update = '';
+		$plugins = array();
+		$themes = array();
+		if($loaded) {
+			list(, $core) = self::run($web, $path, array('core', 'check-update', '--format=json', '--skip-plugins', '--skip-themes'));
+			list(, $plugin_list) = self::run($web, $path, array_merge(array('plugin', 'list', '--format=json', '--fields=name,title,status,version,update,update_version'), $flags));
+			list(, $theme_list) = self::run($web, $path, array_merge(array('theme', 'list', '--format=json', '--fields=name,title,status,version,update,update_version'), $flags));
+			$core_update = self::core_update($core);
+			$plugins = self::items($plugin_list);
+			$themes = self::items($theme_list);
+		}
+		$latest = self::latest_core();
+		if($core_update === '' && $latest !== '' && version_compare($core_version, $latest, '<')) $core_update = $latest;
 
 		$app->dbmaster->query('UPDATE wptools_install SET siteurl = ?, core_version = ?, core_update = ?, plugin_updates = ?, theme_updates = ?, items = ?, error = ?, last_check = UNIX_TIMESTAMP() WHERE install_id = ?',
-			preg_match('#^https?://#', $siteurl) ? mb_substr($siteurl, 0, 255) : '',
+			mb_substr($siteurl, 0, 255),
 			mb_substr($core_version, 0, 32),
 			mb_substr($core_update, 0, 32),
 			self::count_updates($plugins),

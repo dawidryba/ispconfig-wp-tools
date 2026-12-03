@@ -4,8 +4,9 @@ WordPress maintenance with WP-CLI from the ISPConfig panel, under **Sites → Wo
 
 - **Discovery** – every 6 hours the web server finds WordPress installations in each website (`web/` and up to two
   folders below, e.g. `web/blog`, Bedrock `web/web/wp`).
-- **Update check** – WordPress core, plugins and themes, with the new versions. Sites that fail to load are checked
-  again with plugins and themes disabled, and the error is shown.
+- **Update check** – WordPress core, plugins and themes, with the new versions. The core version is also compared with
+  api.wordpress.org, so a plugin hiding updates or a broken site does not hide an outdated WordPress. Sites that fail
+  to load are checked again with plugins and themes disabled, and the error is shown.
 - **Dashboard alerts** – a warning on the ISPConfig dashboard of the site owner (and administrators) when new updates
   appear, linked to the site. Uses ISPConfig's own `sys_message`, so users dismiss alerts the usual way.
 - **Actions** – one click: check now, update WordPress (plus database upgrade), update all plugins or themes, update a
