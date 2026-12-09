@@ -34,7 +34,7 @@ WordPress maintenance with WP-CLI from the ISPConfig panel, under **Sites → Wo
 From **System → Extensions** or from git on each web server:
 
 ```sh
-git clone https://github.com/OWNER/ispconfig-wp-tools.git /root/ispconfig-wp-tools
+git clone https://github.com/dawidryba/ispconfig-wp-tools.git /root/ispconfig-wp-tools
 php /root/ispconfig-wp-tools/bin/install-local.php
 ```
 
